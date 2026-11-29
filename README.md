@@ -85,3 +85,8 @@ Tests run against a fake unit and never touch the real one:
 ```bash
 python3 -m unittest discover -s tests
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE). Salda's documents and pages that the panel uses are not covered and
+not included.
