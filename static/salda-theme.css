@@ -1,0 +1,190 @@
+/* Salda's Adjuster and Service pages in the panel's look (served by server.py after Salda's own
+   stylesheets). Only colours, type, spacing and shapes change. Nothing here hides, adds or moves
+   an element, and `display` is only set on one plain wrapper that the pages never show or hide,
+   because the pages show and hide their controls with inline display styles. */
+
+:root {
+  --text: #f4f1ea;
+  --muted: rgba(244, 241, 234, .62);
+  --card: rgba(14, 16, 14, .62);
+  --line: rgba(255, 255, 255, .12);
+  --field: rgba(0, 0, 0, .28);
+  --accent: #f2a541;
+  --on-accent: #1b1206;
+}
+
+html { background: #172117; }
+body, body.ui-widget-content {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(120% 70% at 50% 38%, rgba(214, 196, 92, .55) 0%, rgba(214, 196, 92, 0) 55%),
+    linear-gradient(180deg, #172117 0%, #2f3d22 22%, #6b6a2a 42%, #b7792b 60%, #8a3a17 76%, #2a120a 100%);
+  background-attachment: fixed;
+  border: 0;
+  min-height: 100vh;
+  cursor: auto;
+  -webkit-font-smoothing: antialiased;
+}
+.ui-widget, .ui-widget input, .ui-widget select, .ui-widget textarea, .ui-widget button,
+.DigitalHeader, .DigitalTitle { font-family: inherit; }
+
+/* Containers lose Salda's carbon texture. */
+.ui-widget-content { background: transparent; border-color: var(--line); color: var(--text); }
+.ui-widget-content a { color: var(--text); }
+.ui-widget-header { background: transparent; border: 0; color: var(--text); }
+
+/* Top bar: unit name and the Adjuster / Service space links, like the panel's tabs. */
+#main_container > .ui-widget-content.ui-corner-all {
+  border: 0 !important; background: transparent; padding: 14px 20px 4px !important;
+}
+/* Salda's connection box (IP, ID, login, password, Set / Hide, packets): a bar stuck to the top of
+   the window, its fields in one line and the packet counter in a second. Its own floats, fixed
+   widths and absolute position come from inline styles, hence the !important. Hide still works:
+   it sets display:none inline on #debug_wnd. */
+#debug_wnd { position: sticky; top: 0; z-index: 50; }
+#debug_wnd > div {
+  position: static !important; float: none !important; width: auto !important; margin: 0 !important;
+  padding: 6px 20px !important; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+  background: rgba(14, 16, 14, .82) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; font-size: 13px; text-align: left;
+}
+#debug_wnd > div > div { float: none !important; width: auto !important; display: contents; }
+#debug_wnd table, #debug_wnd tbody { display: contents; }
+#debug_wnd tr { display: inline-flex; align-items: center; gap: 6px; }
+#debug_wnd td { padding: 0; color: var(--muted); }
+/* Line 1: IP, ID, login, password. Line 2: packets, then Set and Hide on the right. */
+#debug_wnd > div::after { content: ""; order: 1; flex-basis: 100%; height: 0; }
+#debug_wnd tr:last-child { order: 2; }
+#debug_wnd #set_params, #debug_wnd #hide_params { order: 3; }
+#debug_wnd #set_params { margin-left: auto; }
+#debug_wnd br { display: none; }
+#debug_wnd input { background: var(--field) !important; color: var(--text); border: 1px solid var(--line); border-radius: 6px; margin: 0; }
+#debug_wnd input[type=text] { width: 90px; padding: 2px 6px; }
+#debug_wnd #ip { width: 135px; }
+#debug_wnd input.ui-button { padding: .2em .9em; font-size: 13px; }
+
+/* Link back to the panel, added in front of the Adjuster / Service space links. */
+#salda-panel-home {
+  display: inline-block; vertical-align: middle; margin-right: 6px; padding: 7px 14px;
+  color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500;
+  border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .08);
+}
+#salda-panel-home:hover { background: rgba(255, 255, 255, .16); }
+a.sb {
+  color: var(--muted); text-decoration: none; padding: 8px 14px; border-radius: 999px;
+  font-size: 15px; font-weight: 500;
+}
+a.sb:hover { background: rgba(255, 255, 255, .08); }
+body:has(#tabs-vc) a#adjuster, body:has(#tabs-hx) a#service { color: var(--text); background: rgba(255, 255, 255, .14); }
+.online_content > table { margin: 4px auto 8px; }
+
+/* Tabs as pills. */
+.ui-tabs { background: transparent; border: 0; padding: 0; }
+.ui-tabs .ui-tabs-nav { background: transparent; border: 0; padding: 6px 20px 14px; text-align: left; }
+.ui-tabs .ui-tabs-nav li,
+.ui-tabs .ui-tabs-nav li.ui-state-default {
+  background: transparent; border: 0; border-radius: 999px; margin: 0 4px 6px 0; padding: 0;
+}
+.ui-tabs .ui-tabs-nav li.ui-state-hover { background: rgba(255, 255, 255, .08); }
+.ui-tabs .ui-tabs-nav li.ui-tabs-active { background: rgba(255, 255, 255, .14); margin-bottom: 6px; padding-bottom: 0; }
+.ui-tabs .ui-tabs-nav .ui-tabs-anchor { padding: 8px 14px; color: var(--muted); font-size: 15px; font-weight: 500; }
+.ui-tabs .ui-tabs-nav li.ui-tabs-active .ui-tabs-anchor { color: var(--text); }
+
+/* Each tab: its setting groups become cards in a grid, as on the panel's Monitor page. */
+.ui-tabs .ui-tabs-panel { padding: 0 20px 40px; }
+.ui-tabs-panel > .ui-widget-content:not(.info-container) {
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;
+  border: 0 !important; padding: 0 !important; background: transparent;
+}
+.ui-tabs-panel > .ui-widget-content:not(.info-container) > * { flex: 1 1 460px; }
+/* A tab whose content isn't a list of cards (the Monitoring tabs) keeps the full width. */
+.ui-tabs-panel > .ui-widget-content:not(.info-container) > :not(.info-container) { flex-basis: 100%; }
+/* Cards full of on/off indicators need the whole row to stay readable. */
+.ui-tabs-panel > .ui-widget-content > .info-container:has(.Digital) { flex-basis: 100%; }
+/* Cards made of sub-groups (Manual control, AHU blocking…) take the row and lay the groups out
+   side by side. A group the page hides keeps its inline display:none, which wins over this. */
+.ui-tabs-panel > .ui-widget-content > .info-container:has(> .info-container) {
+  flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 12px; align-items: flex-start;
+}
+.info-container:has(> .info-container) > .info-container { flex: 1 1 400px; }
+/* Where there is room, each set of options stays on one line and a card (or sub-group) grows to
+   fit its widest line; the others in the row share what is left. Narrower screens wrap as before. */
+@media (min-width: 1050px) {
+  .ui-buttonset { white-space: nowrap; }
+  .ui-tabs-panel > .ui-widget-content > .info-container:not(:has(.Digital)):not(:has(> .info-container)),
+  .info-container:has(> .info-container) > .info-container:not(:has(.Digital)) {
+    min-width: max-content;
+  }
+}
+.info-container:has(> .info-container) > :not(.info-container) { flex-basis: 100%; }
+.info-container.ui-widget-content {
+  background: var(--card); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; margin: 0; min-width: 0;
+}
+/* Monitoring tabs stack their cards inside float columns, one of them with a fixed 100 px height
+   that the roomier cards would spill out of: let it grow, and space the cards. */
+#tabs-m div[style*="height"] { height: auto !important; }
+#tabs-m .info-container.ui-widget-content { margin: 0 8px 16px 0; }
+.info-container .info-container.ui-widget-content {
+  background: rgba(0, 0, 0, .18); -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-radius: 12px; padding: 12px 14px; margin: 8px 0;
+}
+.info-container h2 {
+  font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.info-container hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0 8px; }
+.ui-element { padding: 7px 0; line-height: 1.5; }
+
+/* Buttons, button sets and toggles. */
+.ui-state-default, .ui-widget-content .ui-state-default, .ui-widget-header .ui-state-default {
+  background: rgba(255, 255, 255, .08); border: 1px solid var(--line); color: var(--text); font-weight: 500;
+}
+.ui-state-default a, .ui-state-default a:link, .ui-state-default a:visited { color: var(--text); }
+.ui-state-hover, .ui-widget-content .ui-state-hover, .ui-widget-header .ui-state-hover,
+.ui-state-focus, .ui-widget-content .ui-state-focus, .ui-widget-header .ui-state-focus {
+  background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .24); color: var(--text);
+}
+.ui-state-active, .ui-widget-content .ui-state-active, .ui-widget-header .ui-state-active {
+  background: var(--accent); border: 1px solid var(--accent); color: var(--on-accent);
+}
+.ui-state-active a, .ui-state-active a:link, .ui-state-active a:visited { color: var(--on-accent); }
+.ui-button-text-only .ui-button-text { padding: .42em .9em; }
+.ui-corner-all, .ui-corner-top, .ui-corner-left, .ui-corner-tl { border-top-left-radius: 10px; }
+.ui-corner-all, .ui-corner-top, .ui-corner-right, .ui-corner-tr { border-top-right-radius: 10px; }
+.ui-corner-all, .ui-corner-bottom, .ui-corner-left, .ui-corner-bl { border-bottom-left-radius: 10px; }
+.ui-corner-all, .ui-corner-bottom, .ui-corner-right, .ui-corner-br { border-bottom-right-radius: 10px; }
+/* Vertical button sets get a fixed 500 px+ width from Salda's script; let them fit the card. */
+.ui-buttonset label[style*="min-width"] { min-width: 0 !important; width: 100% !important; box-sizing: border-box; }
+
+/* Values and inputs. */
+input[readonly=readonly], input[readonly] { color: var(--accent); font-weight: 600; background: transparent; border: 0; }
+input[type=text]:not([readonly]), input[type=password], input[type=number], select, textarea {
+  background: var(--field); border: 1px solid var(--line); border-radius: 8px; color: var(--text); padding: 4px 8px;
+}
+
+/* Sliders and progress bars in the accent colour. */
+.ui-slider.ui-widget-content { background: rgba(255, 255, 255, .14); border: 0; border-radius: 999px; }
+.ui-slider-horizontal { height: 6px; margin: 10px 4px; }
+.ui-slider .ui-slider-range { background: var(--accent) !important; border-radius: 999px; }
+.ui-slider .ui-slider-handle,
+.ui-slider .ui-slider-handle.ui-state-default {
+  width: 20px; height: 20px; top: -7px; margin-left: -10px; border-radius: 50%;
+  background: #f4f1ea; border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, .45); cursor: grab;
+}
+.ui-slider .ui-slider-handle.ui-state-active { background: var(--accent); }
+.ui-progressbar.ui-widget-content { background: rgba(255, 255, 255, .14); border: 0; border-radius: 999px; }
+.ui-progressbar .ui-progressbar-value { background: var(--accent); border: 0; border-radius: 999px; }
+
+/* "NO ALARMS" / "NO WARNINGS" are dark grey in Salda's markup, unreadable on the dark cards. */
+.info-container[style*="color:#333"], .info-container[style*="color: rgb(51, 51, 51)"] { color: var(--muted) !important; }
+
+/* On/off indicators keep the colours the page sets; only their frame changes. */
+.Digital { border-color: rgba(255, 255, 255, .35); border-radius: 50%; }
+.DigitalHeader, .DigitalTitle { color: var(--text); }
+
+/* Dialogs and messages. */
+.ui-dialog.ui-widget-content, #write-message.ui-widget-content {
+  background: rgba(14, 16, 14, .94); border: 1px solid var(--line); border-radius: 14px;
+}
+.ui-dialog .ui-dialog-titlebar { border-radius: 10px; }

@@ -1,0 +1,301 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Salda MB-Gateway",
+        "description": "Address of the Salda MB-Gateway (Modbus TCP). Remove or disable the built-in Salda Smarty integration first: the gateway cannot serve two pollers at once.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Modbus unit ID"
+        },
+        "data_description": {
+          "host": "IP address or host name of the gateway, or of a Modbus proxy in front of it.",
+          "port": "Usually 502.",
+          "unit_id": "Usually 1."
+        }
+      },
+      "reconfigure": {
+        "title": "Salda MB-Gateway",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "unit_id": "Modbus unit ID"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The gateway did not answer. Check the address, and that no other program is polling it heavily."
+    },
+    "abort": {
+      "already_configured": "This gateway is already set up.",
+      "reconfigure_successful": "Gateway address updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "scan_interval": "Polling interval (seconds)",
+          "pin": "Adjuster PIN"
+        },
+        "data_description": {
+          "scan_interval": "How often to read the unit. Shorter intervals leave less room on the gateway for the Salda Air app.",
+          "pin": "Optional. Lets Home Assistant unlock the unit by itself for adjuster-level settings (fan power, sensor corrections, bypass), also after a restart. Stored in Home Assistant's configuration and backups. Leave empty to remove it."
+        }
+      }
+    },
+    "error": {
+      "invalid_pin": "The PIN is a whole number from 0 to 9999."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "alarm": { "name": "Alarm" },
+      "warning": { "name": "Warning" },
+      "boost_state": { "name": "Boost state" },
+      "pre_heater": { "name": "Pre-heater" }
+    },
+    "button": {
+      "reset_filters": { "name": "Reset filters timer" },
+      "reset_alarms": { "name": "Reset alarms" },
+      "sync_clock": { "name": "Set unit clock" }
+    },
+    "fan": {
+      "ventilation": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": { "boost": "Boost" }
+          }
+        }
+      }
+    },
+    "number": {
+      "speed_1_setpoint": { "name": "Speed 1 setpoint" },
+      "speed_2_setpoint": { "name": "Speed 2 setpoint" },
+      "speed_3_setpoint": { "name": "Speed 3 setpoint" },
+      "boost_duration": { "name": "Boost duration" },
+      "bypass_position": { "name": "Bypass manual position" },
+      "winter_start_month": { "name": "Winter start month" },
+      "winter_start_day": { "name": "Winter start day" },
+      "winter_end_month": { "name": "Winter end month" },
+      "winter_end_day": { "name": "Winter end day" },
+      "season_temperature_limit": { "name": "Season outdoor temperature limit" },
+      "season_setpoint_correction": { "name": "Season setpoint correction" },
+      "humidity_summer_setpoint": { "name": "Humidity limit in summer" },
+      "humidity_winter_setpoint": { "name": "Humidity limit in winter" },
+      "humidity_boost_duration": { "name": "Humidity boost duration" },
+      "dryness_protection_limit": { "name": "Dryness protection limit" },
+      "night_cooling_extract_start": { "name": "Night cooling start extract temperature" },
+      "night_cooling_extract_stop": { "name": "Night cooling stop extract temperature" },
+      "night_cooling_outdoor_stop": { "name": "Night cooling stop outdoor temperature" },
+      "night_cooling_supply_setpoint": { "name": "Night cooling supply setpoint" },
+      "supply_fan_power_speed_1": { "name": "Supply fan power speed 1" },
+      "supply_fan_power_speed_2": { "name": "Supply fan power speed 2" },
+      "supply_fan_power_speed_3": { "name": "Supply fan power speed 3" },
+      "supply_fan_power_boost": { "name": "Supply fan power boost" },
+      "extract_fan_power_speed_1": { "name": "Extract fan power speed 1" },
+      "extract_fan_power_speed_2": { "name": "Extract fan power speed 2" },
+      "extract_fan_power_speed_3": { "name": "Extract fan power speed 3" },
+      "extract_fan_power_boost": { "name": "Extract fan power boost" },
+      "supply_temperature_correction": { "name": "Supply air temperature correction" },
+      "extract_temperature_correction": { "name": "Extract air temperature correction" },
+      "outdoor_temperature_correction": { "name": "Outdoor air temperature correction" },
+      "exhaust_temperature_correction": { "name": "Exhaust air temperature correction" },
+      "after_hx_temperature_correction": { "name": "After heat exchanger temperature correction" }
+    },
+    "select": {
+      "season_mode": {
+        "name": "Season mode",
+        "state": {
+          "summer": "Summer",
+          "winter": "Winter",
+          "by_date": "By date",
+          "by_outdoor_temperature": "By outdoor temperature"
+        }
+      },
+      "bypass_mode": {
+        "name": "Bypass mode",
+        "state": {
+          "auto": "Auto",
+          "manual": "Manual"
+        }
+      }
+    },
+    "sensor": {
+      "supply_temperature": { "name": "Supply air temperature" },
+      "extract_temperature": { "name": "Extract air temperature" },
+      "outdoor_temperature": { "name": "Outdoor air temperature" },
+      "exhaust_temperature": { "name": "Exhaust air temperature" },
+      "after_hx_temperature": { "name": "After heat exchanger temperature" },
+      "required_supply_temperature": { "name": "Required supply temperature" },
+      "supply_humidity": { "name": "Supply air humidity" },
+      "extract_humidity": { "name": "Extract air humidity" },
+      "supply_co2": { "name": "Supply air CO2" },
+      "extract_co2": { "name": "Extract air CO2" },
+      "supply_fan_speed": { "name": "Supply fan speed" },
+      "extract_fan_speed": { "name": "Extract fan speed" },
+      "supply_fan_power": { "name": "Supply fan power" },
+      "extract_fan_power": { "name": "Extract fan power" },
+      "supply_airflow": { "name": "Supply airflow" },
+      "extract_airflow": { "name": "Extract airflow" },
+      "supply_duct_pressure": { "name": "Supply duct pressure" },
+      "extract_duct_pressure": { "name": "Extract duct pressure" },
+      "supply_filter_pressure": { "name": "Supply filter pressure" },
+      "extract_filter_pressure": { "name": "Extract filter pressure" },
+      "heat_exchanger_pressure": { "name": "Heat exchanger pressure" },
+      "dx_coil_pressure": { "name": "DX cooler coil pressure" },
+      "supply_pressure_2": { "name": "Supply air pressure 2" },
+      "extract_pressure_2": { "name": "Extract air pressure 2" },
+      "supply_airflow_speed_1": { "name": "Supply airflow at speed 1" },
+      "supply_airflow_speed_2": { "name": "Supply airflow at speed 2" },
+      "supply_airflow_speed_3": { "name": "Supply airflow at speed 3" },
+      "supply_airflow_boost": { "name": "Supply airflow at boost" },
+      "extract_airflow_speed_1": { "name": "Extract airflow at speed 1" },
+      "extract_airflow_speed_2": { "name": "Extract airflow at speed 2" },
+      "extract_airflow_speed_3": { "name": "Extract airflow at speed 3" },
+      "extract_airflow_boost": { "name": "Extract airflow at boost" },
+      "heat_recovery_efficiency": { "name": "Heat recovery efficiency" },
+      "bypass_position": { "name": "Bypass position" },
+      "rotor_speed": { "name": "Rotor speed" },
+      "filter_days_left": { "name": "Filter days left" },
+      "boost_time_left": { "name": "Boost time left" },
+      "unit_state": {
+        "name": "Unit state",
+        "state": {
+          "stand_by": "Stand-by",
+          "building_protection": "Building protection",
+          "economy": "Economy",
+          "comfort": "Comfort",
+          "emergency_run": "Emergency run",
+          "preparing": "Preparing",
+          "opening_dampers": "Opening dampers",
+          "boost": "Boost",
+          "cooling_heaters": "Cooling heaters",
+          "closing_dampers": "Closing dampers",
+          "night_cooling": "Night cooling",
+          "critical_alarm": "Critical alarm",
+          "fire_alarm": "Fire alarm",
+          "heat_exchanger_frost_protection": "Heat exchanger frost protection",
+          "change_filters": "Change filters",
+          "low_room_humidity_limiting_speed": "Low room humidity, limiting speed",
+          "dx_cooler_defrosting": "DX cooler defrosting",
+          "fire_damper_testing": "Fire damper testing"
+        }
+      },
+      "active_alarms": { "name": "Active alarms" },
+      "clock_drift": { "name": "Clock drift" },
+      "unit_clock": { "name": "Unit clock" },
+      "last_alarm": { "name": "Last logged alarm" },
+      "weekly_schedule": { "name": "Weekly schedule events on" },
+      "holidays": { "name": "Holidays on" },
+      "access_level": {
+        "name": "Access level",
+        "state": {
+          "locked": "Locked",
+          "adjuster": "Adjuster",
+          "service": "Service"
+        }
+      },
+      "working_days": { "name": "Working days" }
+    },
+    "switch": {
+      "boost": { "name": "Boost" },
+      "speed_1_energy_saving": { "name": "Speed 1 energy saving" },
+      "speed_2_energy_saving": { "name": "Speed 2 energy saving" },
+      "night_cooling": { "name": "Night cooling" },
+      "humidity_boost": { "name": "Humidity boost" },
+      "dryness_protection": { "name": "Dryness protection" }
+    },
+    "time": {
+      "night_cooling_start": { "name": "Night cooling start" },
+      "night_cooling_stop": { "name": "Night cooling stop" }
+    }
+  },
+  "selector": {
+    "day": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    },
+    "speed": {
+      "options": { "0": "Stand-by", "1": "Speed 1", "2": "Speed 2", "3": "Speed 3" }
+    },
+    "temperature": {
+      "options": { "auto": "Auto temperature", "eco": "Energy saving" }
+    },
+    "mode": {
+      "options": {
+        "stand_by": "Stand-by",
+        "building_protection": "Building protection (speed 1)",
+        "economy": "Economy (speed 2)",
+        "comfort": "Comfort (speed 3)"
+      }
+    }
+  },
+  "services": {
+    "set_schedule_event": {
+      "name": "Set weekly schedule event",
+      "description": "Adds or changes one of the unit's 10 weekly schedule events. For an empty slot give time, days and speed; for an existing event give only what should change. The unit runs the schedule on its own clock.",
+      "fields": {
+        "config_entry_id": { "name": "Unit", "description": "Only needed if more than one unit is set up." },
+        "event": { "name": "Event", "description": "Schedule slot, 1-10. The Weekly schedule events sensor lists the slots in use." },
+        "enabled": { "name": "On", "description": "Whether the event runs. New events are on unless set otherwise." },
+        "time": { "name": "Time", "description": "When the event starts (hours and minutes)." },
+        "days": { "name": "Days", "description": "Days of the week the event runs." },
+        "speed": { "name": "Speed", "description": "Speed to switch to, or Stand-by." },
+        "temperature": { "name": "Temperature", "description": "auto (the speed's own setpoint), eco (energy saving) or a setpoint of 16-30 °C. New events use auto unless set otherwise." }
+      }
+    },
+    "delete_schedule_event": {
+      "name": "Delete weekly schedule event",
+      "description": "Empties one weekly schedule slot.",
+      "fields": {
+        "config_entry_id": { "name": "Unit", "description": "Only needed if more than one unit is set up." },
+        "event": { "name": "Event", "description": "Schedule slot, 1-10." }
+      }
+    },
+    "set_holiday": {
+      "name": "Set holiday",
+      "description": "Adds or changes one of the unit's 5 holidays. During a holiday the unit runs in the chosen mode instead of the weekly schedule. The year of start and end is ignored; holidays repeat every year.",
+      "fields": {
+        "config_entry_id": { "name": "Unit", "description": "Only needed if more than one unit is set up." },
+        "holiday": { "name": "Holiday", "description": "Holiday slot, 1-5. The Holidays sensor lists the slots in use." },
+        "enabled": { "name": "On", "description": "Whether the holiday applies. New holidays are on unless set otherwise." },
+        "start": { "name": "Start", "description": "Month, day and hour the holiday starts (minutes are ignored)." },
+        "end": { "name": "End", "description": "Month, day and hour the holiday ends (minutes are ignored)." },
+        "mode": { "name": "Mode", "description": "How the unit runs during the holiday. New holidays use Building protection unless set otherwise." }
+      }
+    },
+    "delete_holiday": {
+      "name": "Delete holiday",
+      "description": "Empties one holiday slot.",
+      "fields": {
+        "config_entry_id": { "name": "Unit", "description": "Only needed if more than one unit is set up." },
+        "holiday": { "name": "Holiday", "description": "Holiday slot, 1-5." }
+      }
+    },
+    "get_alarm_history": {
+      "name": "Get alarm history",
+      "description": "Reads one page of the unit's alarm log, 10 events per page. The newest page is also shown by the Last logged alarm sensor.",
+      "fields": {
+        "config_entry_id": { "name": "Unit", "description": "Only needed if more than one unit is set up." },
+        "page": { "name": "Page", "description": "1 is the newest, 5 the oldest." }
+      }
+    },
+    "unlock": {
+      "name": "Unlock",
+      "description": "Enters the adjuster PIN so fan power and sensor corrections can be changed. Home Assistant keeps the PIN in memory only, and re-enters it when the unit locks itself again, until the next restart.",
+      "fields": {
+        "config_entry_id": { "name": "Unit", "description": "Only needed if more than one unit is set up." },
+        "pin": { "name": "PIN", "description": "The adjuster PIN, 1-4 digits." }
+      }
+    }
+  }
+}

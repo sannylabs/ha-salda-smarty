@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a2418">
+<title>Salda Smarty</title>
+<style>
+  :root {
+    --text: #f4f1ea;
+    --muted: rgba(244, 241, 234, .62);
+    --band: rgba(10, 10, 10, .55);
+    --card: rgba(14, 16, 14, .62);
+    --line: rgba(255, 255, 255, .12);
+    --accent: #f2a541;
+    --ok: #3ccf6a;
+    --warn: #f2b33d;
+    --bad: #ef5a4c;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(120% 70% at 50% 38%, rgba(214, 196, 92, .55) 0%, rgba(214, 196, 92, 0) 55%),
+      linear-gradient(180deg, #172117 0%, #2f3d22 22%, #6b6a2a 42%, #b7792b 60%, #8a3a17 76%, #2a120a 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; }
+  #app { min-height: 100%; display: flex; flex-direction: column; }
+
+  /* Top bar */
+  .topbar {
+    display: flex; align-items: center; gap: 14px;
+    padding: max(14px, env(safe-area-inset-top)) 20px 10px;
+  }
+  .icon-btn {
+    width: 40px; height: 40px; display: grid; place-items: center;
+    background: none; border: 0; border-radius: 10px; cursor: pointer; color: inherit;
+  }
+  .icon-btn:hover { background: rgba(255, 255, 255, .08); }
+  .tabs { display: flex; gap: 4px; }
+  .tabs a {
+    color: var(--muted); text-decoration: none; padding: 8px 14px; border-radius: 999px;
+    font-size: 15px; font-weight: 500;
+  }
+  .tabs a.active { color: var(--text); background: rgba(255, 255, 255, .14); }
+  .status { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: #777; box-shadow: 0 0 0 3px rgba(255, 255, 255, .1); }
+  .dot.ok { background: var(--ok); }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+  .dot.sm { display: inline-block; width: 10px; height: 10px; margin-right: 6px; box-shadow: none; }
+  .dot.heat { background: var(--accent); }
+
+  .view { display: none; flex: 1; }
+  .view.active { display: flex; flex-direction: column; }
+
+  /* Home: S-touch style */
+  .clock { margin: auto 0 0; padding: 0 6vw 4vh; text-align: right; }
+  .clock .time { font-size: clamp(72px, 15vw, 168px); font-weight: 600; line-height: 1; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
+  .clock .date { font-size: clamp(18px, 2.6vw, 30px); color: rgba(244, 241, 234, .85); margin-top: 6px; }
+  .clock .note { display: inline-block; margin-top: 14px; padding: 6px 14px; border-radius: 999px; background: rgba(0, 0, 0, .35); font-size: 15px; }
+  .clock .note:empty { display: none; }
+  .tiles {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--band); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border-top: 1px solid var(--line);
+    padding: 8px 2vw max(8px, env(safe-area-inset-bottom));
+  }
+  .tile {
+    display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 4px 14px;
+    padding: 16px 2vw; background: none; border: 0; text-align: left; cursor: pointer; border-radius: 12px;
+  }
+  .tile:hover { background: rgba(255, 255, 255, .06); }
+  .tile .ico { grid-row: span 2; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; color: rgba(244, 241, 234, .9); min-width: 88px; text-align: center; }
+  .tile .ico svg { width: 38px; height: 38px; }
+  .tile .val { justify-self: end; text-align: right; font-size: clamp(16px, 1.9vw, 22px); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  /* Monitor / Adjust */
+  .page {
+    width: 100%; max-width: 1100px; margin: 0 auto; padding: 8px 20px 40px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 16px; align-content: start;
+  }
+  .card {
+    background: var(--card); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px;
+  }
+  .card.wide { grid-column: 1 / -1; }
+  .card h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .rows { display: grid; gap: 2px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row .k { color: var(--muted); }
+  .row .v { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+  .big { font-size: 26px; font-weight: 600; }
+  table.air { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  table.air th { text-align: right; font-weight: 500; color: var(--muted); font-size: 13px; padding: 4px 0 8px; }
+  table.air th:first-child, table.air td:first-child { text-align: left; }
+  table.air td { text-align: right; padding: 8px 0; border-top: 1px solid var(--line); font-weight: 500; }
+  .alarm { padding: 8px 12px; border-radius: 10px; margin-top: 8px; font-size: 14px; }
+  .alarm.alarm { background: rgba(239, 90, 76, .22); }
+  .alarm.warning { background: rgba(242, 179, 61, .2); }
+  .alarm.info { background: rgba(255, 255, 255, .08); }
+  .alarm b { margin-right: 8px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+
+  .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .mode {
+    background: rgba(255, 255, 255, .07); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 10px; cursor: pointer; text-align: center; display: flex; flex-direction: column; gap: 4px; align-items: center;
+  }
+  .mode .n { font-size: 26px; font-weight: 600; }
+  .mode .s { font-size: 12px; color: var(--muted); }
+  .mode.on { background: var(--accent); border-color: var(--accent); color: #1b1206; }
+  .mode.on .s { color: rgba(27, 18, 6, .75); }
+  .mode:disabled, .btn:disabled, .step:disabled { opacity: .45; cursor: default; }
+  .btn {
+    background: rgba(255, 255, 255, .12); border: 1px solid var(--line); border-radius: 12px;
+    padding: 11px 18px; cursor: pointer; font-weight: 500;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #1b1206; }
+  .btn:not(:disabled):hover { filter: brightness(1.1); }
+  .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .line + .line { margin-top: 14px; }
+  .stepper { display: flex; align-items: center; gap: 8px; }
+  .step {
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .1); font-size: 20px; cursor: pointer; line-height: 1;
+  }
+  .stepper .v { min-width: 132px; text-align: center; font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; }
+  .sp-row.on { background: rgba(242, 165, 65, .18); }
+  .sp-row .lbl { white-space: nowrap; }
+  .sp-row .lbl b { display: block; }
+  .sp-row .lbl span { font-size: 13px; color: var(--muted); }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg button { flex: 1 1 auto; }
+  .seg button.on { background: var(--accent); border-color: var(--accent); color: #1b1206; }
+
+  .dot.busy { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  #statusText { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+
+  /* Event log and alarm history */
+  .events { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow: auto; }
+  .events li { display: flex; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .events li:last-child { border-bottom: 0; }
+  .events time { color: var(--muted); font-variant-numeric: tabular-nums; flex: 0 0 auto; min-width: 66px; }
+  .events .alarm { background: none; padding: 0; margin: 0; color: #ff9b90; }
+  .events .warning { color: #ffd27a; }
+  .events .cleared { color: #8fe3a8; }
+  .events .command { color: var(--accent); }
+  .pager { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+  .pager .btn { padding: 6px 12px; }
+  .events .setting { color: #9fd0ff; }
+
+  /* History */
+  .chart { width: 100%; height: 220px; display: block; touch-action: pan-y; }
+  .chart text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .chart .grid { stroke: var(--line); }
+  .chart .cursor { stroke: rgba(255, 255, 255, .45); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); margin-bottom: 6px; min-height: 18px; }
+  .legend b { font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+  .changes li { flex-wrap: wrap; }
+  .changes .what { flex: 1 1 200px; }
+  .changes .val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .downloads { display: grid; gap: 8px; }
+  .downloads a { color: var(--text); }
+
+  /* Settings forms */
+  input, select {
+    font: inherit; color: var(--text); background: rgba(0, 0, 0, .35);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color-scheme: dark;
+  }
+  input[type=number] { width: 76px; text-align: right; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  fieldset:disabled { opacity: .45; }
+  .field { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .field > span:first-child { color: var(--muted); }
+  .field > span:last-child { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  input.switch { appearance: none; -webkit-appearance: none; width: 44px; height: 26px; border-radius: 13px; padding: 0; position: relative; cursor: pointer; background: rgba(255, 255, 255, .18); flex: 0 0 auto; }
+  input.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: .15s; }
+  input.switch:checked { background: var(--accent); border-color: var(--accent); }
+  input.switch:checked::after { left: 21px; }
+  .actions { display: none; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  form.dirty .actions { display: flex; }
+  form.dirty { border-color: rgba(242, 165, 65, .7); }
+  .sched-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  [hidden] { display: none !important; }
+  .days { display: flex; gap: 4px; }
+  .days button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255, 255, 255, .08); cursor: pointer; font-size: 13px; padding: 0; }
+  .days button.on { background: var(--accent); border-color: var(--accent); color: #1b1206; }
+  .del { margin-left: auto; background: none; border: 0; color: var(--muted); font-size: 20px; cursor: pointer; padding: 4px 8px; }
+  .del:hover { color: var(--bad); }
+  .sub { color: var(--muted); font-size: 13px; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+    background: #222; color: #fff; padding: 12px 18px; border-radius: 12px; opacity: 0; pointer-events: none;
+    transition: .25s; max-width: 90vw; box-shadow: 0 8px 30px rgba(0, 0, 0, .4); z-index: 10;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%); }
+  #toast.err { background: #7a1f17; }
+  .offline .tiles .val, .offline .page .v { opacity: .5; }
+
+  @media (max-width: 700px) {
+    .topbar { flex-wrap: wrap; gap: 6px 8px; padding-left: 12px; padding-right: 12px; }
+    .topbar .icon-btn { display: none; }
+    .tabs a { padding: 8px 10px; font-size: 14px; }
+    .status { order: 3; width: 100%; margin-left: 4px; flex-direction: row-reverse; justify-content: flex-end; }
+    .dot { width: 12px; height: 12px; }
+    #statusText { max-width: 85vw; }
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    .tile { padding: 12px 6px; gap: 4px 8px; }
+    .tile .ico { min-width: 70px; font-size: 12px; }
+    .tile .ico svg { width: 30px; height: 30px; }
+    .clock { text-align: center; }
+    .modes { grid-template-columns: repeat(2, 1fr); }
+    .stepper .v { min-width: 112px; font-size: 17px; }
+    .sp-row { padding: 10px 6px; }
+    .page { grid-template-columns: 1fr; padding: 8px 12px 32px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <a class="icon-btn" href="#home" aria-label="Home">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="2" width="9" height="9" rx="1"/><rect x="13" y="2" width="9" height="9" rx="1"/><rect x="2" y="13" width="9" height="9" rx="1"/><rect x="13" y="13" width="9" height="9" rx="1"/></svg>
+    </a>
+    <nav class="tabs">
+      <a href="#home" data-view="home">Home</a>
+      <a href="#monitor" data-view="monitor">Monitor</a>
+      <a href="#adjust" data-view="adjust">Adjust</a>
+      <a href="#settings" data-view="settings">Settings</a>
+      <a href="#history" data-view="history">History</a>
+      <a href="/salda" target="_blank" rel="noopener" title="Salda's own Adjuster and Service pages">Salda admin ↗</a>
+    </nav>
+    <div class="status"><span id="statusText">Connecting…</span><span class="dot" id="dot"></span></div>
+  </header>
+
+  <!-- HOME -->
+  <section class="view" id="home">
+    <div class="clock">
+      <div class="time" id="time">--:--</div>
+      <div class="date" id="date"></div>
+      <div class="note" id="homeNote"></div>
+    </div>
+    <div class="tiles">
+      <button class="tile" data-go="adjust">
+        <span class="ico"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="2.5" fill="currentColor"/><path d="M20 17.5c-1-5 1-9 5-9.5 3 0 3 3.5 0 5.5-2 1.3-3.6 2.4-5 4M22.2 21.3c4.8 1.6 7.2 5.1 5.6 8.8-1.3 2.6-4.5 1.6-5.2-1.9-.4-2.4-.6-4.3-.4-6.9M17.8 21.2c-3.8 3.4-8.1 3.6-10.3.3-1.4-2.5 1.2-4.6 4.4-3.1 2.2 1 3.9 2 5.9 2.8"/></svg>System mode</span>
+        <span class="val" id="tMode">—</span>
+      </button>
+      <button class="tile" data-go="monitor">
+        <span class="ico"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 19 20 6l15 13M9 16v18h22V16"/><path d="M16 26h12m-4-4 4 4-4 4"/></svg>Extract air</span>
+        <span class="val" id="tExtract">—</span>
+      </button>
+      <button class="tile" data-go="monitor">
+        <span class="ico"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 19 20 6l15 13M9 16v18h22V16"/></svg>Outdoor air</span>
+        <span class="val" id="tOutdoor">—</span>
+      </button>
+      <button class="tile" data-go="adjust">
+        <span class="ico"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 23V8a4 4 0 0 1 8 0v15a7 7 0 1 1-8 0z"/><circle cx="20" cy="29" r="3" fill="currentColor"/><path d="M20 26v-12"/></svg>Setpoint</span>
+        <span class="val" id="tSetpoint">—</span>
+      </button>
+      <button class="tile" data-go="monitor">
+        <span class="ico"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 19 20 6l15 13M9 16v18h22V16"/><path d="M28 26H16m4-4-4 4 4 4"/></svg>Supply air</span>
+        <span class="val" id="tSupply">—</span>
+      </button>
+      <button class="tile" data-go="monitor">
+        <span class="ico" id="t6Ico"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 14h20a4 4 0 1 0-4-4M5 21h28a4 4 0 1 1-4 4M5 28h14"/></svg><span id="t6Label">Airflow</span></span>
+        <span class="val" id="t6">—</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- MONITOR -->
+  <section class="view" id="monitor">
+    <div class="page">
+      <div class="card">
+        <h2>Status</h2>
+        <div class="big" id="mState">—</div>
+        <div class="rows" style="margin-top:8px">
+          <div class="row"><span class="k">Mode</span><span class="v" id="mMode">—</span></div>
+          <div class="row"><span class="k">Season</span><span class="v" id="mSeason">—</span></div>
+          <div class="row"><span class="k">Boost</span><span class="v" id="mBoost">—</span></div>
+          <div class="row"><span class="k">Pre-heater</span><span class="v" id="mPreheat">—</span></div>
+        </div>
+        <div id="mAlarms"></div>
+      </div>
+      <div class="card">
+        <h2>Temperatures</h2>
+        <div class="rows" id="mTemps"></div>
+      </div>
+      <div class="card">
+        <h2>Airflow</h2>
+        <table class="air">
+          <thead><tr><th></th><th>m³/h</th><th>Fan %</th><th>RPM</th><th>Pa</th></tr></thead>
+          <tbody>
+            <tr><td>Supply</td><td id="aSupM3">—</td><td id="aSupPct">—</td><td id="aSupRpm">—</td><td id="aSupPa">—</td></tr>
+            <tr><td>Extract</td><td id="aExtM3">—</td><td id="aExtPct">—</td><td id="aExtRpm">—</td><td id="aExtPa">—</td></tr>
+          </tbody>
+        </table>
+        <div class="rows" id="aPressure"></div>
+        <p class="hint" id="aSpeeds"></p>
+      </div>
+      <div class="card">
+        <h2>Unit</h2>
+        <div class="rows" id="mUnit"></div>
+      </div>
+      <div class="card">
+        <h2>Recent events</h2>
+        <ul class="events" id="events"></ul>
+        <p class="hint">Seen by this panel since it started.</p>
+      </div>
+      <div class="card">
+        <h2>Alarm history</h2>
+        <ul class="events" id="history"></ul>
+        <div class="pager">
+          <button class="btn" id="histNewer">Newer</button>
+          <span id="histPage">Page 1 of 5</span>
+          <button class="btn" id="histOlder">Older</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="view" id="history-view" data-name="history">
+    <div class="page">
+      <div class="card wide">
+        <div class="seg" id="range">
+          <button class="btn" data-hours="6">6 hours</button>
+          <button class="btn" data-hours="24">24 hours</button>
+          <button class="btn" data-hours="168">7 days</button>
+          <button class="btn" data-hours="720">30 days</button>
+        </div>
+      </div>
+      <div class="card wide">
+        <h2>Temperatures</h2>
+        <div class="legend" id="tempLegend"></div>
+        <svg class="chart" id="tempChart"></svg>
+      </div>
+      <div class="card wide">
+        <h2>Airflow</h2>
+        <div class="legend" id="airLegend"></div>
+        <svg class="chart" id="airChart"></svg>
+      </div>
+      <div class="card">
+        <h2>Setting changes</h2>
+        <ul class="events changes" id="changes"></ul>
+        <div class="pager"><button class="btn" id="changesOlder">Show older</button></div>
+        <p class="hint">The panel compares all the unit's settings once a minute and records every difference.</p>
+      </div>
+      <div class="card">
+        <h2>Download</h2>
+        <div class="downloads">
+          <a href="/api/export/readings.csv?days=30" download>Readings, last 30 days (CSV)</a>
+          <a href="/api/export/readings.csv?days=3660" download>Readings, everything (CSV)</a>
+          <a href="/api/export/changes.csv" download>Setting changes (CSV)</a>
+          <a href="/api/export/database" download>The whole database (SQLite)</a>
+        </div>
+        <p class="hint">One row per minute: averages of temperatures, fans and airflow, plus the mode, state and alarms.
+          The database also keeps every raw input register for each minute.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="settings">
+    <div class="page">
+      <form class="card wide" id="fWeek" data-card>
+        <h2>Weekly schedule</h2>
+        <div id="weekRows"></div>
+        <p class="hint" id="weekEmpty">No events yet.</p>
+        <div class="line"><button type="button" class="btn" id="weekAdd">+ Add event</button></div>
+        <div class="actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary">Save</button></div>
+      </form>
+
+      <form class="card wide" id="fHoliday" data-card>
+        <h2>Holidays</h2>
+        <div id="holidayRows"></div>
+        <p class="hint" id="holidayEmpty">No holidays set. During a holiday the unit runs in the chosen mode instead of the schedule.</p>
+        <div class="line"><button type="button" class="btn" id="holidayAdd">+ Add holiday</button></div>
+        <div class="actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary">Save</button></div>
+      </form>
+
+      <form class="card" id="fNight" data-card>
+        <h2>Night cooling</h2>
+        <label class="field"><span>Cool the house with night air</span><input type="checkbox" class="switch" name="night_cooling.enabled" data-kind="bool"></label>
+        <div class="field"><span>Allowed between</span><span><input type="time" data-h="night_cooling.start_hour" data-m="night_cooling.start_minute"> – <input type="time" data-h="night_cooling.stop_hour" data-m="night_cooling.stop_minute"></span></div>
+        <div class="field"><span>Start when room is above</span><span><input type="number" name="night_cooling.extract_start" min="13" max="30" step="0.1"> °C</span></div>
+        <div class="field"><span>Stop when room is below</span><span><input type="number" name="night_cooling.extract_stop" min="13" max="30" step="0.1"> °C</span></div>
+        <div class="field"><span>Stop when outdoor is below</span><span><input type="number" name="night_cooling.outdoor_stop" min="0" max="30" step="0.1"> °C</span></div>
+        <div class="field"><span>Supply air target</span><span><input type="number" name="night_cooling.supply_setpoint" min="0" max="30" step="0.1"> °C</span></div>
+        <div class="actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary">Save</button></div>
+      </form>
+
+      <form class="card" id="fHumidity" data-card>
+        <h2>Humidity</h2>
+        <label class="field"><span>Boost when room humidity is high</span><input type="checkbox" class="switch" name="humidity.enabled" data-kind="bool"></label>
+        <div class="field"><span>High humidity in summer</span><span><input type="number" name="humidity.summer" min="0" max="100" step="1"> %</span></div>
+        <div class="field"><span>High humidity in winter</span><span><input type="number" name="humidity.winter" min="0" max="100" step="1"> %</span></div>
+        <div class="field"><span>Boost for</span><span><input type="number" name="humidity.boost_minutes" min="1" max="600" step="1"> min</span></div>
+        <label class="field"><span>Dryness protection</span><input type="checkbox" class="switch" name="dryness.enabled" data-kind="bool"></label>
+        <div class="field"><span>Reduce airflow below</span><span><input type="number" name="dryness.limit" min="0" max="100" step="1"> %</span></div>
+        <p class="hint" id="humidityHint"></p>
+        <div class="actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary">Save</button></div>
+      </form>
+
+      <form class="card" id="fSeason" data-card>
+        <h2>Season details</h2>
+        <div class="field"><span>Winter starts</span><span><select name="season.winter_start_month" data-months></select><input type="number" name="season.winter_start_day" min="1" max="31" step="1"></span></div>
+        <div class="field"><span>Winter ends</span><span><select name="season.winter_end_month" data-months></select><input type="number" name="season.winter_end_day" min="1" max="31" step="1"></span></div>
+        <div class="field"><span>Auto: winter below</span><span><input type="number" name="season.limit" min="0" max="30" step="1"> °C</span></div>
+        <div class="field"><span>Setpoint correction</span><span><input type="number" name="season.correction" min="-15" max="15" step="0.1"> °C</span></div>
+        <p class="hint">Dates are used when the season is "By date", the temperature when it is "Auto". Pick the season on the Adjust tab.</p>
+        <div class="actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary">Save</button></div>
+      </form>
+
+      <div class="card wide">
+        <h2>Adjuster access</h2>
+        <div class="line">
+          <div id="accessText">—</div>
+          <div class="stepper" id="pinForm">
+            <input type="password" id="pin" inputmode="numeric" maxlength="4" placeholder="PIN" autocomplete="off" style="width:90px">
+            <button type="button" class="btn primary" id="unlockBtn">Unlock</button>
+          </div>
+          <button type="button" class="btn" id="forgetPin">Forget PIN</button>
+        </div>
+      </div>
+
+      <form class="card" id="fAirflow" data-card data-adjuster>
+        <h2>Fan power per speed</h2>
+        <fieldset>
+          <table class="air">
+            <thead><tr><th>Speed</th><th>Supply %</th><th>Extract %</th><th>m³/h now</th></tr></thead>
+            <tbody id="airflowRows"></tbody>
+          </table>
+        </fieldset>
+        <p class="hint">Each speed must be at least as high as the one before. The m³/h column updates after the unit applies a change.</p>
+        <div class="actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary">Save</button></div>
+      </form>
+
+      <form class="card" id="fCalib" data-card data-adjuster>
+        <h2>Sensor calibration</h2>
+        <fieldset id="calibRows"></fieldset>
+        <p class="hint">Offset added to each temperature reading.</p>
+        <div class="actions"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn primary">Save</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ADJUST -->
+  <section class="view" id="adjust">
+    <div class="page">
+      <div class="card wide">
+        <h2>Ventilation</h2>
+        <div class="modes" id="modes"></div>
+        <p class="hint" id="modeHint"></p>
+      </div>
+      <div class="card">
+        <h2>Boost</h2>
+        <div class="line">
+          <div><div class="big" id="bState">—</div><div class="hint" id="bHint" style="margin:2px 0 0"></div></div>
+          <button class="btn primary" id="bToggle">Start boost</button>
+        </div>
+        <div class="line">
+          <span class="k">Duration</span>
+          <div class="stepper">
+            <button class="step" data-boost="-5" aria-label="Shorter">−</button>
+            <span class="v" id="bDur">—</span>
+            <button class="step" data-boost="5" aria-label="Longer">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Temperature setpoint</h2>
+        <div id="setpoints"></div>
+        <p class="hint">Below 16 °C on speeds 1–2 switches to energy saving.</p>
+      </div>
+      <div class="card">
+        <h2>Season</h2>
+        <div class="seg" id="season"></div>
+      </div>
+      <div class="card">
+        <h2>Maintenance</h2>
+        <div class="line">
+          <div><b>Filters</b><div class="hint" id="filterHint" style="margin:2px 0 0">—</div></div>
+          <button class="btn" id="resetFilters">Reset filter timer</button>
+        </div>
+        <div class="line">
+          <div><b>Alarms</b><div class="hint" id="alarmHint" style="margin:2px 0 0">—</div></div>
+          <button class="btn" id="resetAlarms">Reset alarms</button>
+        </div>
+        <div class="line">
+          <div><b>Clock</b><div class="hint" id="clockHint" style="margin:2px 0 0">—</div></div>
+          <button class="btn" id="syncClock" title="Set the unit's clock to this Mac's time">Sync clock</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const MODES = [
+  { v: 0, n: 'Off', s: 'Stand-by' },
+  { v: 1, n: '1', s: 'Building protection' },
+  { v: 2, n: '2', s: 'Economy' },
+  { v: 3, n: '3', s: 'Comfort' },
+];
+const SEASONS = [[0, 'Summer'], [1, 'Winter'], [2, 'By date'], [3, 'Auto (outdoor temp.)']];
+const RUNNING_STATES = [1, 2, 3, 7, 10];
+
+let snap = null;         // last /api/state response
+let busy = false;        // a command is in flight
+const spDraft = {};      // setpoint edits not yet sent, per mode
+const spTimers = {};
+let boostDraft = null, boostTimer = null;
+
+const deg = (v) => (v === null || v === undefined) ? '—' : `${v.toFixed(1)}°C`;
+const pa = (v) => (v === null || v === undefined) ? '—' : (Number.isInteger(v) ? String(v) : v.toFixed(1));
+const fmtSet = (v) => v === null ? 'Energy saving' : `${v.toFixed(1)} °C`;
+const mins = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function driftText(s) {
+  if (s === null || s === undefined) return '';
+  const a = Math.abs(s);
+  if (a < 60) return 'in sync';
+  const amount = a < 3600 ? `${Math.round(a / 60)} min` : `${(a / 3600).toFixed(1)} h`;
+  return `${amount} ${s < 0 ? 'slow' : 'fast'}`;
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function row(k, v) {
+  const r = el('div', 'row');
+  r.append(el('span', 'k', k), el('span', 'v', v));
+  return r;
+}
+
+/* ---------- navigation ---------- */
+function show() {
+  const view = (location.hash || '#home').slice(1);
+  const name = ['home', 'monitor', 'adjust', 'settings', 'history'].includes(view) ? view : 'home';
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', (v.dataset.name || v.id) === name));
+  document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.dataset.view === name));
+  if (name === 'monitor') loadHistory(histPage);
+  clearInterval(graphTimer);
+  if (name === 'history') {
+    loadGraphs(); loadChanges(true);
+    graphTimer = setInterval(loadGraphs, 60000);
+  }
+}
+window.addEventListener('hashchange', show);
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { location.hash = b.dataset.go; }));
+
+/* ---------- clock ---------- */
+function tick() {
+  const now = new Date();
+  $('time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  $('date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+setInterval(tick, 1000); tick();
+
+/* ---------- talking to the server ---------- */
+let toastTimer;
+function toast(msg, err) {
+  const t = $('toast');
+  t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, err ? 5000 : 2200);
+}
+
+async function poll() {
+  try {
+    const r = await fetch('/api/state', { cache: 'no-store' });
+    render(await r.json());
+  } catch (e) {
+    render({ ...(snap || {}), ok: false, error: 'Panel server is not running' });
+  }
+}
+
+async function send(action, value, okMsg) {
+  busy = true; render(snap);
+  try {
+    const r = await fetch('/api/command', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, value }),
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
+    busy = false; render(j);
+    if (okMsg) toast(okMsg);
+    return true;
+  } catch (e) {
+    busy = false; render(snap);
+    toast(e.message || 'Command failed', true);
+    return false;
+  }
+}
+
+/* ---------- render ---------- */
+function render(s) {
+  if (!s) return;
+  snap = s;
+  const d = s.data;
+  const stale = !s.ok || !s.updated || (Date.now() / 1000 - s.updated) > 20;
+  document.body.classList.toggle('offline', stale);
+
+  const dot = $('dot');
+  const alarms = d ? d.alarms : [];
+  const hasAlarm = alarms.some((a) => a.level === 'alarm');
+  const hasWarn = alarms.some((a) => a.level === 'warning');
+  dot.className = 'dot ' + (stale ? '' : hasAlarm ? 'bad' : hasWarn ? 'warn' : 'ok') + (!stale && d && d.busy ? ' busy' : '');
+  // The unit's own status message ("Closing dampers…", "Boost", …) is always on screen.
+  let status = s.error || 'No data';
+  if (!stale) {
+    status = d.state_name + (d.busy ? '…' : '');
+    if (alarms.length) status += ` · ${alarms[0].label} ${alarms[0].text}`;
+  }
+  $('statusText').textContent = status;
+  $('statusText').title = status;
+  if (!d) return;
+
+  renderHome(d);
+  renderMonitor(d);
+  renderAdjust(d);
+  renderSettings(d, s.settings);
+}
+
+function renderHome(d) {
+  $('tMode').textContent = d.state === 7 ? 'Boost' : d.mode_name;
+  $('tExtract').textContent = deg(d.temperature.extract);
+  $('tOutdoor').textContent = deg(d.temperature.outdoor);
+  $('tSupply').textContent = deg(d.temperature.supply);
+  $('tSetpoint').textContent = d.mode === 0 ? '—' : (d.active_setpoint === null ? 'Energy saving' : deg(d.active_setpoint));
+  const co2 = d.co2.extract ?? d.co2.supply;
+  if (co2) { $('t6Label').textContent = 'CO2'; $('t6').textContent = `${co2} ppm`; }
+  else { $('t6Label').textContent = 'Airflow'; $('t6').textContent = `${d.air.supply.m3h} m³/h`; }
+  // Only call out states that differ from the selected mode (start-up, boost, alarms…)
+  const routine = d.state === d.mode && d.alarms.length === 0;
+  const notes = [];
+  if (!routine) notes.push(d.state_name);
+  if (d.alarms.length) notes.push(d.alarms[0].text);
+  $('homeNote').textContent = notes.join(' · ');
+}
+
+function renderMonitor(d) {
+  $('mState').textContent = d.state_name;
+  $('mMode').textContent = d.mode === 0 ? 'Stand-by' : `Speed ${d.mode} · ${d.mode_name}`;
+  $('mSeason').textContent = d.season_name;
+  $('mBoost').textContent = d.boost.active ? `On, ${mins(d.boost.seconds_left)} left` : 'Off';
+  const ph = d.preheater || {};
+  const phBox = $('mPreheat');
+  if (ph.on == null) phBox.textContent = '—';
+  else if (ph.on) phBox.replaceChildren(el('span', 'dot sm heat'), document.createTextNode(`Heating · ${ph.demand.toFixed(0)}%`));
+  else phBox.textContent = ph.demand > 0 ? `Off · asks ${ph.demand.toFixed(0)}%, power line off` : 'Off';
+
+  const box = $('mAlarms'); box.replaceChildren();
+  if (!d.alarms.length) box.append(el('p', 'hint', 'No alarms or warnings.'));
+  d.alarms.forEach((a) => {
+    const div = el('div', 'alarm ' + a.level);
+    div.append(el('b', '', a.label), document.createTextNode(a.text));
+    box.append(div);
+  });
+
+  const t = d.temperature;
+  const temps = [['Outdoor', t.outdoor], ['Supply', t.supply], ['Extract', t.extract]];
+  if (t.exhaust !== null) temps.push(['Exhaust', t.exhaust]);
+  if (t.after_hx !== null) temps.push(['After heat exchanger', t.after_hx]);
+  if (d.mode !== 0) temps.push(['Required supply', d.required_supply]);
+  const rows = temps.map(([k, v]) => row(k, deg(v)));
+  if (d.humidity.extract !== null) rows.push(row('Extract humidity', `${d.humidity.extract}%`));
+  if (d.humidity.supply !== null) rows.push(row('Supply humidity', `${d.humidity.supply}%`));
+  if (d.co2.extract !== null) rows.push(row('Extract CO2', `${d.co2.extract} ppm`));
+  $('mTemps').replaceChildren(...rows);
+
+  const a = d.air;
+  const p = d.pressure || {};
+  $('aSupM3').textContent = a.supply.m3h; $('aSupPct').textContent = a.supply.percent.toFixed(1); $('aSupRpm').textContent = a.supply.rpm;
+  $('aExtM3').textContent = a.extract.m3h; $('aExtPct').textContent = a.extract.percent.toFixed(1); $('aExtRpm').textContent = a.extract.rpm;
+  $('aSupPa').textContent = pa(p.supply);
+  $('aExtPa').textContent = pa(p.extract);
+  const extras = [
+    ['Supply filter', p.supply_filter], ['Extract filter', p.extract_filter],
+    ['Heat exchanger', p.heat_exchanger], ['DX coil', p.dx_coil],
+    ['Supply pressure 2', p.supply_2], ['Extract pressure 2', p.extract_2],
+  ].filter(([, v]) => v != null);
+  $('aPressure').replaceChildren(...extras.map(([k, v]) => row(k, `${pa(v)} Pa`)));
+  const f = d.speed_flows;
+  $('aSpeeds').textContent = `Targets: speed 1 ${f[0]}, speed 2 ${f[1]}, speed 3 ${f[2]}, boost ${f[3]} m³/h`;
+
+  $('mUnit').replaceChildren(
+    row('Heat recovery efficiency', `${d.recovery.efficiency}%`),
+    row('Bypass', `${d.recovery.bypass.toFixed(0)}% open`),
+    ...(ph.target == null ? [] : [row('Pre-heater warms outdoor air to', deg(ph.target))]),
+    row('Filters', `${d.filter_days_left} days left`),
+    row('Unit clock', d.clock_drift === null ? d.clock : `${d.clock} (${driftText(d.clock_drift)})`),
+    row('Running time', `${d.working_days} days`),
+    row('Firmware', String(d.software)),
+  );
+
+  const events = (snap.events || []).map((e) => {
+    const li = el('li');
+    li.append(el('time', '', fmtTime(e.time)), el('span', e.kind, e.text));
+    return li;
+  });
+  if (!events.length) events.push(el('li', 'sub', 'Nothing yet.'));
+  $('events').replaceChildren(...events);
+}
+
+function renderAdjust(d) {
+  const modes = $('modes');
+  if (!modes.children.length) {
+    MODES.forEach((m) => {
+      const b = el('button', 'mode');
+      b.dataset.mode = m.v;
+      b.append(el('span', 'n', m.n), el('span', 's', m.s), el('span', 's flow', ''));
+      b.addEventListener('click', () => {
+        if (snap.data && snap.data.mode !== m.v) send('set_mode', m.v, m.v ? `Speed ${m.v} selected` : 'Switched to stand-by');
+      });
+      modes.append(b);
+    });
+  }
+  [...modes.children].forEach((b) => {
+    const v = Number(b.dataset.mode);
+    b.classList.toggle('on', d.mode === v);
+    b.disabled = busy;
+    b.querySelector('.flow').textContent = v ? `${d.speed_flows[v - 1]} m³/h` : '';
+  });
+  let hint = '';
+  if (d.state === 6) hint = 'Opening dampers… the fans start once they are open (about 3 min).';
+  else if (d.state === 9) hint = 'Closing dampers… the unit stops once they are closed.';
+  else if (d.busy || (d.mode !== 0 && !RUNNING_STATES.includes(d.state))) hint = `Unit status: ${d.state_name}.`;
+  $('modeHint').textContent = hint;
+
+  // Boost
+  const bt = $('bToggle');
+  $('bState').textContent = d.boost.active ? `On · ${mins(d.boost.seconds_left)} left` : 'Off';
+  $('bHint').textContent = `${d.speed_flows[3]} m³/h while boosting`;
+  bt.textContent = d.boost.active ? 'Stop boost' : 'Start boost';
+  bt.className = 'btn' + (d.boost.active ? '' : ' primary');
+  bt.disabled = busy || d.mode === 0;
+  bt.title = d.mode === 0 ? 'Turn the unit on first' : '';
+  $('bDur').textContent = `${Math.round((boostDraft ?? d.boost.duration) / 60)} min`;
+
+  // Setpoints
+  const sp = $('setpoints');
+  if (!sp.children.length) {
+    MODES.slice(1).forEach((m) => {
+      const r = el('div', 'sp-row'); r.dataset.mode = m.v;
+      const lbl = el('div', 'lbl'); lbl.append(el('b', '', `Speed ${m.v}`), el('span', '', m.s));
+      const st = el('div', 'stepper');
+      const minus = el('button', 'step', '−'); const val = el('span', 'v', '—'); const plus = el('button', 'step', '+');
+      minus.addEventListener('click', () => nudgeSetpoint(m.v, -0.5));
+      plus.addEventListener('click', () => nudgeSetpoint(m.v, +0.5));
+      st.append(minus, val, plus); r.append(lbl, st); sp.append(r);
+    });
+  }
+  [...sp.children].forEach((r) => {
+    const m = Number(r.dataset.mode);
+    const v = m in spDraft ? spDraft[m] : d.setpoints[m];
+    r.classList.toggle('on', d.mode === m);
+    r.querySelector('.v').textContent = fmtSet(v);
+    r.querySelectorAll('.step').forEach((b) => { b.disabled = busy; });
+  });
+
+  // Season
+  const seg = $('season');
+  if (!seg.children.length) {
+    SEASONS.forEach(([v, label]) => {
+      const b = el('button', 'btn', label); b.dataset.season = v;
+      b.addEventListener('click', () => { if (snap.data.season !== v) send('set_season', v, `Season: ${label}`); });
+      seg.append(b);
+    });
+  }
+  [...seg.children].forEach((b) => { b.classList.toggle('on', Number(b.dataset.season) === d.season); b.disabled = busy; });
+
+  // Maintenance
+  $('filterHint').textContent = `${d.filter_days_left} days until filter change`;
+  $('alarmHint').textContent = d.alarms.length ? `${d.alarms.length} active` : 'None active';
+  $('resetAlarms').disabled = busy || !d.alarms.length;
+  $('resetFilters').disabled = busy;
+  const drift = driftText(d.clock_drift);
+  const offBy = d.clock_drift !== null && Math.abs(d.clock_drift) >= 60;
+  $('clockHint').textContent = `Unit shows ${d.clock.slice(11)}` + (drift ? ` · ${drift}` : '');
+  $('syncClock').className = 'btn' + (offBy ? ' primary' : '');
+  $('syncClock').disabled = busy;
+}
+
+function nudgeSetpoint(mode, delta) {
+  const d = snap.data;
+  let v = mode in spDraft ? spDraft[mode] : d.setpoints[mode];
+  if (v === null) v = delta > 0 ? 16.0 : null;
+  else {
+    v = Math.round((v + delta) * 10) / 10;
+    if (v < 16) v = mode === 3 ? 16.0 : null;
+    if (v > 30) v = 30.0;
+  }
+  spDraft[mode] = v;
+  render(snap);
+  clearTimeout(spTimers[mode]);
+  spTimers[mode] = setTimeout(async () => {
+    const target = spDraft[mode];
+    await send('set_setpoint', { mode, temp: target }, `Speed ${mode}: ${fmtSet(target)}`);
+    if (spDraft[mode] === target) delete spDraft[mode];
+    render(snap);
+  }, 800);
+}
+
+$('bToggle').addEventListener('click', () => {
+  const on = snap.data.boost.active;
+  send(on ? 'boost_stop' : 'boost_start', null, on ? 'Boost stopped' : 'Boost started');
+});
+document.querySelectorAll('[data-boost]').forEach((b) => b.addEventListener('click', () => {
+  const cur = boostDraft ?? snap.data.boost.duration;
+  boostDraft = Math.min(300 * 60, Math.max(5 * 60, Math.round(cur / 300) * 300 + Number(b.dataset.boost) * 60));
+  render(snap);
+  clearTimeout(boostTimer);
+  boostTimer = setTimeout(async () => {
+    const target = boostDraft;
+    await send('set_boost_minutes', target / 60, `Boost duration: ${target / 60} min`);
+    if (boostDraft === target) boostDraft = null;
+    render(snap);
+  }, 800);
+}));
+$('resetFilters').addEventListener('click', () => {
+  if (confirm('Reset the filter timer? Do this only after replacing the filters.')) send('reset_filters', null, 'Filter timer reset');
+});
+$('resetAlarms').addEventListener('click', () => send('reset_alarms', null, 'Alarms reset'));
+$('syncClock').addEventListener('click', () => send('sync_clock', null, 'Clock sent. The unit shows the new time within about a minute.'));
+
+/* ---------- event log + alarm history ---------- */
+function fmtTime(epoch) {
+  const t = new Date(epoch * 1000);
+  const hms = t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  if (t.toDateString() === new Date().toDateString()) return hms;
+  return `${t.toLocaleDateString([], { month: 'short', day: 'numeric' })} ${hms.slice(0, 5)}`;
+}
+
+let histPage = 1;
+async function loadHistory(page) {
+  histPage = page;
+  $('histPage').textContent = `Page ${page} of 5`;
+  $('histNewer').disabled = page <= 1;
+  $('histOlder').disabled = page >= 5;
+  try {
+    const r = await fetch(`/api/alarm_history?page=${page}`, { cache: 'no-store' });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    const items = j.events.map((e) => {
+      const li = el('li');
+      li.append(el('time', '', e.time.slice(5)), el('span', e.level, `${e.label} ${e.text}`));
+      return li;
+    });
+    if (!items.length) items.push(el('li', 'sub', 'Nothing logged on this page.'));
+    $('history').replaceChildren(...items);
+  } catch (e) {
+    $('history').replaceChildren(el('li', 'sub', `Could not read the history: ${e.message}`));
+  }
+}
+$('histNewer').addEventListener('click', () => loadHistory(histPage - 1));
+$('histOlder').addEventListener('click', () => loadHistory(histPage + 1));
+
+/* ---------- history tab: graphs, setting changes ---------- */
+let graphHours = 24, graphData = null, graphTimer = null, oldestChange = null;
+const SERIES = {
+  temp: [
+    { col: 'outdoor', label: 'Outdoor', color: '#7cc4ff' },
+    { col: 'supply', label: 'Supply', color: '#f2a541' },
+    { col: 'extract', label: 'Extract', color: '#ff7a6b' },
+    { col: 'required', label: 'Required supply', color: '#f4f1ea', dash: '4 4' },
+  ],
+  air: [
+    { col: 'supply_m3h', label: 'Supply', color: '#f2a541' },
+    { col: 'extract_m3h', label: 'Extract', color: '#7cc4ff' },
+  ],
+};
+
+function axisTime(t, hours) {
+  const d = new Date(t * 1000);
+  if (hours <= 24) return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+
+function drawChart(svg, legend, data, series, unit, digits) {
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 220, L = 44, R = 10, T = 8, B = 22;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const t1 = Date.now() / 1000, t0 = t1 - data.hours * 3600;
+  const vals = series.flatMap((s) => data[s.col].filter((v) => v !== null));
+  let lo = vals.length ? Math.min(...vals) : 0, hi = vals.length ? Math.max(...vals) : 1;
+  if (hi - lo < 1) { lo -= 0.5; hi += 0.5; }
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const mid = (i) => data.t[i] + data.step / 2;
+  const x = (t) => L + (t - t0) / (t1 - t0) * (W - L - R);
+  const y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
+  const parts = [];
+  for (let i = 0; i <= 4; i++) {
+    const v = lo + (hi - lo) * i / 4;
+    parts.push(`<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>`,
+               `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(digits)}</text>`);
+    const t = t0 + (t1 - t0) * i / 4;
+    parts.push(`<text x="${x(t)}" y="${H - 6}" text-anchor="${['start', 'middle', 'middle', 'middle', 'end'][i]}">${axisTime(t, data.hours)}</text>`);
+  }
+  for (const s of series) {
+    // A line breaks where nothing was recorded (the panel or the gateway was down).
+    let d = '', prev = null;
+    data.t.forEach((t, i) => {
+      const v = data[s.col][i];
+      if (v === null) { prev = null; return; }
+      d += `${prev === null || t - prev > 2 * data.step ? 'M' : 'L'}${x(mid(i)).toFixed(1)},${y(v).toFixed(1)}`;
+      prev = t;
+    });
+    parts.push(`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}/>`);
+  }
+  parts.push(`<line class="cursor" x1="-9" x2="-9" y1="${T}" y2="${H - B}"/>`);
+  svg.innerHTML = parts.join('');
+  const cursor = svg.lastChild, last = data.t.length - 1;
+
+  const showAt = (i) => {
+    if (i < 0) { legend.textContent = 'Nothing recorded in this range yet.'; return; }
+    const items = series.map((s) => {
+      const v = data[s.col][i], sw = el('i'), span = el('span');
+      sw.style.background = s.color;
+      span.append(sw, `${s.label} `, el('b', '', v === null ? '—' : `${v.toFixed(digits)} ${unit}`));
+      return span;
+    });
+    legend.replaceChildren(el('span', '', i === last ? 'Latest' : fmtTime(mid(i))), ...items);
+  };
+  svg.onpointermove = (e) => {
+    if (last < 0) return;
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+    let best = 0;
+    data.t.forEach((t, i) => { if (Math.abs(x(mid(i)) - px) < Math.abs(x(mid(best)) - px)) best = i; });
+    cursor.setAttribute('x1', x(mid(best))); cursor.setAttribute('x2', x(mid(best)));
+    showAt(best);
+  };
+  svg.onpointerleave = () => { cursor.setAttribute('x1', -9); cursor.setAttribute('x2', -9); showAt(last); };
+  showAt(last);
+}
+
+function drawGraphs() {
+  if (!graphData) return;
+  drawChart($('tempChart'), $('tempLegend'), graphData, SERIES.temp, '°C', 1);
+  drawChart($('airChart'), $('airLegend'), graphData, SERIES.air, 'm³/h', 0);
+}
+
+async function loadGraphs() {
+  document.querySelectorAll('#range button').forEach((b) => b.classList.toggle('on', +b.dataset.hours === graphHours));
+  try {
+    const r = await fetch(`/api/history?hours=${graphHours}`, { cache: 'no-store' });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    graphData = j;
+    drawGraphs();
+  } catch (e) {
+    $('tempLegend').textContent = `Could not load the history: ${e.message}`;
+  }
+}
+document.querySelectorAll('#range button').forEach((b) => b.addEventListener('click', () => {
+  graphHours = +b.dataset.hours; loadGraphs();
+}));
+window.addEventListener('resize', drawGraphs);
+
+const scaled = (v, scale) => scale ? (v * scale).toFixed(scale >= 0.1 ? 1 : 2) : String(v);
+async function loadChanges(reset) {
+  const PAGE = 50;
+  try {
+    const r = await fetch(`/api/changes?limit=${PAGE}${reset || oldestChange === null ? '' : `&before=${oldestChange}`}`, { cache: 'no-store' });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    const items = j.changes.map((c) => {
+      const li = el('li');
+      li.append(el('time', '', fmtTime(c.t)), el('span', 'what', `${c.name || 'Setting'} (${c.register})`),
+                el('span', 'val', `${scaled(c.old, c.scale)} → ${scaled(c.new, c.scale)}`));
+      return li;
+    });
+    if (reset) {
+      $('changes').replaceChildren(...(items.length ? items : [el('li', 'sub', 'No changes recorded yet.')]));
+    } else {
+      $('changes').append(...items);
+    }
+    if (j.changes.length) oldestChange = j.changes[j.changes.length - 1].id;
+    $('changesOlder').hidden = j.changes.length < PAGE;
+  } catch (e) {
+    $('changes').replaceChildren(el('li', 'sub', `Could not load the changes: ${e.message}`));
+  }
+}
+$('changesOlder').addEventListener('click', () => loadChanges(false));
+
+/* ---------- settings ---------- */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const SPEED_OPTS = [[0, 'Stand-by'], [1, 'Speed 1'], [2, 'Speed 2'], [3, 'Speed 3']];
+const MODE_OPTS = [[0, 'Stand-by'], [1, 'Building protection'], [2, 'Economy'], [3, 'Comfort']];
+const TEMP_OPTS = [['auto', 'Auto temperature'], ['eco', 'Energy saving']];
+for (let t = 16; t <= 30; t += 0.5) TEMP_OPTS.push([t, `${t.toFixed(1)} °C`]);
+const CALIBRATION = [['supply', 'Supply air'], ['extract', 'Extract air'], ['outdoor', 'Outdoor air'],
+                     ['exhaust', 'Exhaust air'], ['after_hx', 'After heat exchanger']];
+const pad = (n) => String(n).padStart(2, '0');
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, k) => a + k);
+
+function selectEl(name, options) {
+  const s = el('select');
+  s.name = name;
+  options.forEach(([v, label]) => s.append(new Option(label, String(v))));
+  return s;
+}
+function numInput(name, min, max, step) {
+  const i = el('input');
+  Object.assign(i, { type: 'number', name, min, max, step });
+  return i;
+}
+function hiddenInput(name) {
+  const i = el('input');
+  Object.assign(i, { type: 'hidden', name });
+  return i;
+}
+function switchBox(title) {
+  const c = el('input', 'switch');
+  Object.assign(c, { type: 'checkbox', title });
+  return c;
+}
+function delButton(row, what) {
+  const b = el('button', 'del', '✕');
+  Object.assign(b, { type: 'button', title: `Delete ${what}` });
+  b.addEventListener('click', () => {
+    row.querySelector('[name$=".state"]').value = -1;
+    row.hidden = true;
+    markDirty(row.closest('form'));
+    updateEmpty();
+  });
+  return b;
+}
+function markDirty(form) { form.classList.add('dirty'); }
+
+document.querySelectorAll('select[data-months]').forEach((s) => MONTHS.forEach((m, k) => s.append(new Option(m, String(k + 1)))));
+
+function weekRow(i) {
+  const p = `week.${i}.`;
+  const row = el('div', 'sched-row');
+  row.dataset.i = i;
+  const state = hiddenInput(p + 'state');
+  const days = hiddenInput(p + 'days');
+  const on = switchBox('Event on/off');
+  on.addEventListener('change', () => { state.value = on.checked ? 1 : 0; });
+  const time = el('input');
+  Object.assign(time, { type: 'time' });
+  time.dataset.h = p + 'hour';
+  time.dataset.m = p + 'minute';
+  const chips = el('div', 'days');
+  DAY_LETTERS.forEach((letter, bit) => {
+    const b = el('button', '', letter);
+    Object.assign(b, { type: 'button', title: DAY_NAMES[bit] });
+    b.dataset.bit = bit;
+    b.addEventListener('click', () => { days.value = Number(days.value) ^ (1 << bit); syncRow(row); markDirty(row.closest('form')); });
+    chips.append(b);
+  });
+  row.append(on, time, chips, selectEl(p + 'speed', SPEED_OPTS), selectEl(p + 'temp', TEMP_OPTS), delButton(row, 'event'), state, days);
+  return row;
+}
+
+function holidayRow(i) {
+  const p = `holiday.${i}.`;
+  const row = el('div', 'sched-row');
+  row.dataset.i = i;
+  const state = hiddenInput(p + 'state');
+  const on = switchBox('Holiday on/off');
+  on.addEventListener('change', () => { state.value = on.checked ? 1 : 0; });
+  const when = (part, label) => {
+    const span = el('span', 'stepper');
+    span.append(el('span', 'sub', label), numInput(`${p}${part}_day`, 1, 31, 1),
+                selectEl(`${p}${part}_month`, MONTHS.map((m, k) => [k + 1, m])),
+                numInput(`${p}${part}_hour`, 0, 23, 1), el('span', 'sub', 'h'));
+    return span;
+  };
+  row.append(on, when('start', 'From'), when('end', 'to'), selectEl(p + 'mode', MODE_OPTS), delButton(row, 'holiday'), state);
+  return row;
+}
+
+function syncRow(row) {
+  row.querySelector('input.switch').checked = row.querySelector('[name$=".state"]').value === '1';
+  const days = row.querySelector('[name$=".days"]');
+  if (days) row.querySelectorAll('.days button').forEach((b) => b.classList.toggle('on', (Number(days.value) >> Number(b.dataset.bit)) & 1));
+}
+
+function setRow(row, p, values) {
+  Object.entries(values).forEach(([k, v]) => { const e = row.querySelector(`[name="${p}${k}"]`); if (e) e.value = String(v); });
+  const t = row.querySelector('input[type=time]');
+  if (t && 'hour' in values) t.value = `${pad(values.hour)}:${pad(values.minute)}`;
+  syncRow(row);
+}
+
+function updateEmpty() {
+  $('weekEmpty').hidden = [...$('weekRows').children].some((r) => !r.hidden);
+  $('holidayEmpty').hidden = [...$('holidayRows').children].some((r) => !r.hidden);
+}
+
+function fill(form, s) {
+  form.querySelectorAll('[name]').forEach((e) => {
+    const v = s[e.name];
+    if (v === undefined) return;
+    if (e.type === 'checkbox') { e.checked = !!v; return; }
+    if (e.tagName === 'SELECT' && ![...e.options].some((o) => o.value === String(v))) e.append(new Option(String(v), String(v)));
+    e.value = String(v);
+  });
+  form.querySelectorAll('input[type=time]').forEach((e) => {
+    if (s[e.dataset.h] !== undefined) e.value = `${pad(s[e.dataset.h])}:${pad(s[e.dataset.m])}`;
+  });
+}
+
+function collect(form, s) {
+  const changes = {};
+  form.querySelectorAll('[name]').forEach((e) => {
+    let v;
+    if (e.type === 'checkbox') v = e.checked;
+    else if (e.value === '') return;
+    else v = /^-?\d+(\.\d+)?$/.test(e.value) ? Number(e.value) : e.value;
+    if (v !== s[e.name]) changes[e.name] = v;
+  });
+  form.querySelectorAll('input[type=time]').forEach((e) => {
+    if (!e.value) return;
+    const [h, m] = e.value.split(':').map(Number);
+    if (h !== s[e.dataset.h]) changes[e.dataset.h] = h;
+    if (m !== s[e.dataset.m]) changes[e.dataset.m] = m;
+  });
+  return changes;
+}
+
+function buildForm(form, s, d) {
+  if (form.id === 'fWeek') {
+    const minuteOf = (i) => s[`week.${i}.hour`] * 60 + s[`week.${i}.minute`];
+    const ids = range(1, 10).filter((i) => s[`week.${i}.state`] !== -1).sort((a, b) => minuteOf(a) - minuteOf(b));
+    $('weekRows').replaceChildren(...ids.map(weekRow));
+  } else if (form.id === 'fHoliday') {
+    $('holidayRows').replaceChildren(...range(1, 5).filter((i) => s[`holiday.${i}.state`] !== -1).map(holidayRow));
+  } else if (form.id === 'fCalib') {
+    form.querySelectorAll('[data-sensor]').forEach((r) => {
+      const k = r.dataset.sensor;
+      r.hidden = (k === 'exhaust' || k === 'after_hx') && d.temperature[k] === null && !s[`calibration.${k}`];
+    });
+  }
+  fill(form, s);
+  form.querySelectorAll('.sched-row').forEach(syncRow);
+  updateEmpty();
+}
+
+// Static rows for the adjuster cards
+range(1, 4).forEach((i) => {
+  const tr = el('tr');
+  const sup = el('td'); sup.append(numInput(`airflow.supply.${i}`, 10, 100, 0.1));
+  const ext = el('td'); ext.append(numInput(`airflow.extract.${i}`, 10, 100, 0.1));
+  const now = el('td', '', '—'); now.id = `flowNow${i}`;
+  tr.append(el('td', '', i === 4 ? 'Boost' : `Speed ${i}`), sup, ext, now);
+  $('airflowRows').append(tr);
+});
+CALIBRATION.forEach(([k, label]) => {
+  const r = el('div', 'field');
+  r.dataset.sensor = k;
+  const right = el('span');
+  right.append(numInput(`calibration.${k}`, -10, 10, 0.1), document.createTextNode(' °C'));
+  r.append(el('span', '', label), right);
+  $('calibRows').append(r);
+});
+
+let settingsShown = '';
+function renderSettings(d, s) {
+  const level = d.access_level;
+  const saved = !!snap.pin_saved;
+  const open = level >= 1 || saved;
+  $('accessText').textContent = level >= 1
+    ? `Unlocked: the unit reports ${level === 2 ? 'service' : 'adjuster'} access, so these settings can be changed.`
+    : saved ? 'The unit is locked. The panel will unlock it with the PIN you entered when you save.'
+      : 'Locked. Enter the adjuster PIN to change fan power and sensor calibration.';
+  $('pinForm').hidden = open;
+  $('forgetPin').hidden = !saved;
+  document.querySelectorAll('form[data-adjuster] fieldset').forEach((f) => { f.disabled = !open || busy; });
+  range(1, 4).forEach((i) => { $(`flowNow${i}`).textContent = `${d.speed_flows[i - 1]} / ${d.speed_flows_extract[i - 1]}`; });
+  $('humidityHint').textContent = d.humidity.extract === null
+    ? 'The unit reports no room humidity reading, so the humidity boost has nothing to react to.' : '';
+
+  if (!s) return;
+  const key = JSON.stringify(s);
+  if (key === settingsShown) return;
+  settingsShown = key;
+  document.querySelectorAll('form[data-card]').forEach((f) => { if (!f.classList.contains('dirty')) buildForm(f, s, d); });
+}
+function redrawSettings() {
+  settingsShown = '';
+  render(snap);
+}
+
+document.querySelectorAll('form[data-card]').forEach((form) => {
+  form.addEventListener('input', () => markDirty(form));
+  form.addEventListener('change', () => markDirty(form));
+  form.querySelector('[data-cancel]').addEventListener('click', () => { form.classList.remove('dirty'); redrawSettings(); });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!snap || !snap.settings) return;
+    const changes = collect(form, snap.settings);
+    if (!Object.keys(changes).length) { form.classList.remove('dirty'); redrawSettings(); return; }
+    if (await send('set', changes, 'Saved')) { form.classList.remove('dirty'); redrawSettings(); }
+  });
+});
+
+$('weekAdd').addEventListener('click', () => {
+  const s = snap && snap.settings;
+  if (!s) return;
+  const shown = new Set([...$('weekRows').children].map((r) => Number(r.dataset.i)));
+  const i = range(1, 10).find((k) => s[`week.${k}.state`] === -1 && !shown.has(k));
+  if (!i) { toast('All 10 schedule slots are in use', true); return; }
+  const row = weekRow(i);
+  $('weekRows').append(row);
+  setRow(row, `week.${i}.`, { state: 1, speed: 2, temp: 'auto', days: 127, hour: 8, minute: 0 });
+  markDirty($('fWeek'));
+  updateEmpty();
+});
+$('holidayAdd').addEventListener('click', () => {
+  const s = snap && snap.settings;
+  if (!s) return;
+  const shown = new Set([...$('holidayRows').children].map((r) => Number(r.dataset.i)));
+  const i = range(1, 5).find((k) => s[`holiday.${k}.state`] === -1 && !shown.has(k));
+  if (!i) { toast('All 5 holiday slots are in use', true); return; }
+  const start = new Date();
+  const end = new Date(Date.now() + 7 * 864e5);
+  const row = holidayRow(i);
+  $('holidayRows').append(row);
+  setRow(row, `holiday.${i}.`, {
+    state: 1, mode: 1, start_month: start.getMonth() + 1, start_day: start.getDate(), start_hour: 0,
+    end_month: end.getMonth() + 1, end_day: end.getDate(), end_hour: 23,
+  });
+  markDirty($('fHoliday'));
+  updateEmpty();
+});
+
+$('unlockBtn').addEventListener('click', async () => {
+  const pin = $('pin').value.trim();
+  if (!/^\d{1,4}$/.test(pin)) { toast('The PIN is 1 to 4 digits', true); return; }
+  if (await send('unlock', Number(pin), 'Unlocked')) $('pin').value = '';
+});
+$('pin').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('unlockBtn').click(); } });
+$('forgetPin').addEventListener('click', () => send('forget_pin', null, 'The panel forgot the PIN'));
+
+show();
+poll();
+setInterval(poll, 3000);
+</script>
+</body>
+</html>

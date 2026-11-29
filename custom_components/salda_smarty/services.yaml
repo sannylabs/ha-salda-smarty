@@ -1,0 +1,100 @@
+set_schedule_event:
+  fields:
+    config_entry_id: &config_entry
+      selector:
+        config_entry:
+          integration: salda_smarty
+    event: &event
+      required: true
+      example: 3
+      selector:
+        number:
+          min: 1
+          max: 10
+          mode: box
+    enabled:
+      selector:
+        boolean:
+    time:
+      example: "07:00"
+      selector:
+        time:
+    days:
+      example: ["mon", "tue", "wed", "thu", "fri"]
+      selector:
+        select:
+          multiple: true
+          translation_key: day
+          options: [mon, tue, wed, thu, fri, sat, sun]
+    speed:
+      example: 2
+      selector:
+        select:
+          translation_key: speed
+          options: ["0", "1", "2", "3"]
+    temperature:
+      example: auto
+      selector:
+        select:
+          custom_value: true
+          translation_key: temperature
+          options: [auto, eco]
+
+delete_schedule_event:
+  fields:
+    config_entry_id: *config_entry
+    event: *event
+
+set_holiday:
+  fields:
+    config_entry_id: *config_entry
+    holiday: &holiday
+      required: true
+      example: 1
+      selector:
+        number:
+          min: 1
+          max: 5
+          mode: box
+    enabled:
+      selector:
+        boolean:
+    start:
+      example: "2026-12-24 00:00:00"
+      selector:
+        datetime:
+    end:
+      example: "2026-12-27 23:00:00"
+      selector:
+        datetime:
+    mode:
+      example: building_protection
+      selector:
+        select:
+          translation_key: mode
+          options: [stand_by, building_protection, economy, comfort]
+
+delete_holiday:
+  fields:
+    config_entry_id: *config_entry
+    holiday: *holiday
+
+get_alarm_history:
+  fields:
+    config_entry_id: *config_entry
+    page:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 5
+          mode: box
+
+unlock:
+  fields:
+    config_entry_id: *config_entry
+    pin:
+      required: true
+      selector:
+        text:
+          type: password
